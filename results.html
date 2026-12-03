@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>回答を見る（管理者用）</title>
+<style>
+:root{--bg:#f7faf7;--card:#fff;--ink:#1f2937;--sub:#5b6472;--line:#dfe7df;--acc:#15803d;--acc2:#dcfce7;--warn:#fef9c3}
+@media(prefers-color-scheme:dark){:root{--bg:#10150f;--card:#171e16;--ink:#e8eee7;--sub:#a3afa1;--line:#2a3628;--acc:#4ade80;--acc2:#16301e;--warn:#3a3512}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.95 -apple-system,"Hiragino Sans","Noto Sans JP","Yu Gothic",sans-serif;-webkit-text-size-adjust:100%}
+.wrap{max-width:720px;margin:0 auto;padding:20px 16px 90px}
+h1{font-size:1.55rem;line-height:1.5;margin:.4em 0 .2em}
+h2{font-size:1.25rem;margin:2.2em 0 .6em;padding-left:.6em;border-left:5px solid var(--acc);line-height:1.5}
+h3{font-size:1.05rem;margin:1.6em 0 .4em}
+p{margin:.9em 0}
+.lead{color:var(--sub);font-size:.95rem;margin:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:14px 0}
+.try{background:var(--acc2);border-color:transparent}
+.try ol{margin:.4em 0;padding-left:1.4em}.try li{margin:.5em 0}
+.quote{border-left:4px solid var(--line);padding:.2em 0 .2em 1em;margin:.6em 0;color:var(--sub)}
+.note{background:var(--warn);border-radius:10px;padding:10px 14px;font-size:.92rem;line-height:1.8;margin:14px 0}
+.btn{display:inline-block;background:var(--acc);color:#fff;border:0;border-radius:999px;padding:14px 28px;font-size:1.05rem;font-weight:700;text-decoration:none;cursor:pointer;font-family:inherit}
+@media(prefers-color-scheme:dark){.btn{color:#06210f}}
+.btn.sub{background:transparent;color:var(--acc);border:2px solid var(--acc)}
+.cta{text-align:center;margin:28px 0}
+details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:12px 0}
+summary{cursor:pointer;font-weight:700;line-height:1.6}
+table{border-collapse:collapse;width:100%;font-size:.93rem;line-height:1.75;margin:.6em 0}
+th,td{border:1px solid var(--line);padding:8px 10px;vertical-align:top;text-align:left}
+th{background:var(--acc2)}td:first-child{white-space:nowrap;font-weight:700}
+.fix{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:10px 16px;text-align:center;z-index:5}
+.fix .btn{padding:11px 26px;font-size:1rem}
+footer{color:var(--sub);font-size:.85rem;margin-top:40px;line-height:1.8}
+a{color:var(--acc)}
+
+.steps{list-style:none;counter-reset:s;padding:0;margin:.6em 0}
+.steps>li{counter-increment:s;margin:0 0 18px;padding:0}
+.steps>li>p{margin:0 0 8px;padding-left:2.1em;position:relative}
+.steps>li>p::before{content:counter(s);position:absolute;left:0;top:.28em;width:1.5em;height:1.5em;line-height:1.5em;text-align:center;border-radius:50%;background:var(--acc);color:#fff;font-size:.85rem;font-weight:700}
+@media(prefers-color-scheme:dark){.steps>li>p::before{color:#06210f}}
+.fig{margin:6px 0 0;text-align:center}
+.fig img{width:100%;max-width:440px;height:auto;border-radius:12px;border:1px solid var(--line);display:block;margin:0 auto}
+sup a{text-decoration:none;font-size:.8em}
+.refs{font-size:.88rem;line-height:1.8;padding-left:1.6em;color:var(--sub)}
+.refs li{margin:.4em 0}
+.org{color:var(--sub);font-size:.95rem;margin:0}
+.sp{margin-top:1.4em}
+
+.q{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:10px 0}
+.q .t{font-weight:700;line-height:1.7;margin:0 0 8px;font-size:1rem}
+.grp h3{font-size:1.1rem;margin:1.8em 0 .3em;color:var(--acc)}
+.qf{text-align:center;margin:4px 0 6px}.qf img{width:100%;max-width:260px;height:auto;border-radius:10px;border:1px solid var(--line)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{position:relative;border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:8px 14px;font-size:.95rem;line-height:1.4;cursor:pointer}
+.chip input{position:absolute;opacity:0;pointer-events:none}
+.chip.on{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700}
+@media(prefers-color-scheme:dark){.chip.on{color:#06210f}}
+.chip:focus-within{outline:3px solid var(--acc);outline-offset:2px}
+.opt{display:flex;gap:10px;align-items:flex-start;padding:10px 8px;border-radius:10px;cursor:pointer;line-height:1.6;font-size:1rem}
+.opt:hover{background:var(--acc2)}
+.opt input{margin-top:.35em;width:20px;height:20px;flex:none;accent-color:var(--acc)}
+.opt.on{background:var(--acc2)}
+textarea{width:100%;min-height:110px;font:inherit;font-size:1rem;line-height:1.7;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);resize:vertical}
+.hint{color:var(--sub);font-size:.9rem;line-height:1.7;margin:.2em 0 .6em}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+#err{color:#b91c1c;font-weight:700;margin:10px 0;min-height:1.4em}
+.clr{font-size:.82rem;color:var(--sub);background:none;border:0;text-decoration:underline;cursor:pointer;padding:6px 2px 0}
+#done{display:none;text-align:center;padding:30px 0}
+
+.wrap{max-width:860px}
+.bar{background:var(--line);border-radius:6px;height:14px;overflow:hidden;flex:1}
+.bar i{display:block;height:100%;background:var(--acc)}
+.row{display:flex;align-items:center;gap:8px;font-size:.92rem;margin:3px 0}
+.row .l{width:11.5em;flex:none;line-height:1.4}
+.row .n{width:5.5em;text-align:right;flex:none;color:var(--sub);font-variant-numeric:tabular-nums}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.tab{border:2px solid var(--acc);background:transparent;color:var(--acc);border-radius:999px;padding:8px 16px;font:inherit;font-size:.95rem;font-weight:700;cursor:pointer}
+.tab.on{background:var(--acc);color:#fff}
+@media(prefers-color-scheme:dark){.tab.on{color:#06210f}}
+.flt{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:8px 0;font-size:.95rem}
+.flt input[type=search],#key{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-width:0}
+.flt label{display:flex;gap:6px;align-items:center;cursor:pointer}
+.sm{font-size:.85rem;color:var(--sub)}
+.person{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:12px 0}
+.person h4{margin:0 0 6px;font-size:.98rem;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.badge{font-size:.78rem;border-radius:999px;padding:1px 10px;border:1px solid var(--line);white-space:nowrap}
+.badge.ok{background:var(--acc2);border-color:transparent;color:var(--acc);font-weight:700}
+.kv{display:grid;grid-template-columns:minmax(8em,13em) 1fr;gap:2px 10px;font-size:.9rem;line-height:1.6}
+.kv .k{color:var(--sub)}
+.kv .v.no{color:var(--sub);opacity:.6}
+.txt{white-space:pre-wrap;background:var(--bg);border-left:4px solid var(--acc);padding:8px 12px;margin:6px 0;border-radius:6px;line-height:1.8}
+.txt b{display:block;font-size:.8rem;color:var(--sub);font-weight:400}
+.sechd{font-weight:700;margin:1.2em 0 .3em;font-size:1rem;color:var(--acc)}
+.mini{font:inherit;font-size:.85rem;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:5px 12px;cursor:pointer}
+#login{max-width:420px}
+@media(max-width:520px){.row .l{width:8.5em}.kv{grid-template-columns:1fr}.kv .k{margin-top:6px}}
+</style></head><body><div class="wrap">
+<p class="lead"><a href="index.html">← 最初のページ</a></p>
+<h1>一般勉強会アンケートの回答（管理者用）</h1>
+<div id="login" class="card">
+<p style="margin:0 0 8px"><b>管理者用の合言葉</b>を入れてください。</p>
+<p class="sm" style="margin:0 0 8px">Code.gs の ADMIN_KEY に入れた文字列です。</p>
+<form id="lf"><input type="password" id="key" autocomplete="current-password" style="width:100%" aria-label="合言葉">
+<label class="sm" style="display:flex;gap:6px;margin:8px 0;align-items:center"><input type="checkbox" id="rem"> このパソコンに、合言葉を記憶する</label>
+<div id="err" role="alert" style="color:#b91c1c;font-weight:700;min-height:1.4em"></div>
+<button class="btn" type="submit" id="lb">開く</button></form>
+</div>
+<div id="main" style="display:none">
+<div class="tabs"><button class="tab on" data-m="sum">集計して見る</button><button class="tab" data-m="txt">自由記述を読む</button><button class="tab" data-m="ppl">ひとりずつ見る</button></div>
+<div class="flt">
+<label><input type="checkbox" id="fc"> 「紹介してよい」の人だけ</label>
+<input type="search" id="fq" placeholder="言葉で探す（自由記述）" aria-label="言葉で探す">
+</div>
+<p class="sm" id="cnt"></p>
+<div id="out"></div>
+<p style="margin-top:28px"><button class="mini" id="csv">表示中の回答を CSV で保存</button> <button class="mini" id="reload">最新にする</button> <button class="mini" id="lo">合言葉を忘れる（ログアウト）</button></p>
+<p class="sm">※ 「紹介してよい」は、パート3で選んだ内容を、同じ端末の、パート1・2の回答にも当てはめています。パート3まで送っていない人は、「紹介しない」として扱います。<br>※ 回答の元データは、スプレッドシートの「回答」シートにあります。</p>
+</div></div>
+<script src="config.js"></script>
+<script>
+var D={"VOPTS": ["あ", "い", "う", "え", "お", "ほとんど同じで、区別がつかなかった", "わからなかった", "この動きは試していない"], "FOPTS": ["母指", "示指", "中指", "薬指", "小指", "差がなかった", "わからなかった", "試していない"], "AGE": ["〜20代", "30代", "40代", "50代", "60代", "70代", "80代以上", "答えない"], "CONS": ["匿名で、紹介してもよい", "紹介しない（集計にだけ使う）"], "F": [["m1", "「真上」で動きやすい音", "pick", "VOPTS", "p1"], ["m2", "「横」で動きやすい音", "pick", "VOPTS", "p1"], ["m3", "「下45度」で動きやすい音", "pick", "VOPTS", "p1"], ["m4", "「ひねる」で動きやすい音", "pick", "VOPTS", "p1"], ["m5", "「横に倒す」で動きやすい音", "pick", "VOPTS", "p1"], ["f1", "感想（5つの動き）", "text", null, "p1"], ["finger", "いちばん動きがよくなった指", "pick", "FOPTS", "p2"], ["f2", "感想（どの指・どのあたりでよくなったか）", "text", null, "p2"], ["f3", "体幹だけで歩く動き（自由記述）", "text", null, "p3"], ["f4", "全体の感想", "text", null, "p3"], ["age", "年代", "pick", "AGE", "p3"], ["consent", "紹介してよいか", "pick", "CONS", "p3"]], "PARTS": {"p1": "パート1", "p2": "パート2", "p3": "パート3と最後に"}};
+var ROWS=[],HEAD=[],KEY='',MODE='sum';
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+var NPRE=4,C={DATE:0,ID:1,PID:2,PART:3};
+var CONSCOL=NPRE+D.F.findIndex(function(f){return f[0]==='consent'});
+function fcol(k){return NPRE+D.F.findIndex(function(f){return f[0]===k})}
+var CONSENT={};  // pid -> true
+function recalc(){CONSENT={};ROWS.forEach(function(r){if(r[C.PID]&&r[CONSCOL]===D.CONS[0])CONSENT[r[C.PID]]=true})}
+function okRow(r){return r[C.PID]?!!CONSENT[r[C.PID]]:r[CONSCOL]===D.CONS[0]}
+function view(){
+  var rows=ROWS;
+  if($('fc').checked)rows=rows.filter(okRow);
+  var q=$('fq').value.trim();
+  if(q)rows=rows.filter(function(r){return D.F.some(function(f,k){return f[2]==='text'&&String(r[NPRE+k]).indexOf(q)>=0})});
+  return rows;
+}
+function persons(rows){var m={},o=[];rows.forEach(function(r){var k=r[C.PID]||('x'+r[C.ID]);if(!m[k]){m[k]={pid:k,rows:[]};o.push(m[k])}m[k].rows.push(r)});return o}
+function render(){
+  var rows=view(),ps=persons(rows);
+  $('cnt').textContent='送信 '+rows.length+' 件／ 端末 '+ps.length+' 台分'+($('fc').checked||$('fq').value?'（絞り込み中。全体は '+ROWS.length+' 件）':'');
+  var h='';
+  if(MODE==='sum'){
+    h+='<h2>選択式の集計</h2>';
+    D.F.forEach(function(f,k){
+      if(f[2]!=='pick')return;
+      var col=NPRE+k,list=D[f[3]],cnt=list.map(function(){return 0}),n=0;
+      rows.forEach(function(r){var i=list.indexOf(r[col]);if(i>=0){cnt[i]++;n++}});
+      if(f[0]==='consent'){var u=list.concat(['紹介しない（未選択を含む）']);cnt=u.map(function(t){var c=0;rows.forEach(function(r){if(r[col]===t)c++});return c});list=u;n=cnt.reduce(function(a,b){return a+b},0)}
+      h+='<h3>'+esc(f[1])+' <span class="sm">（'+esc(D.PARTS[f[4]])+'／ 回答 '+n+'）</span></h3>';
+      list.forEach(function(t,i){var w=n?Math.round(cnt[i]*100/n):0;h+='<div class="row"><span class="l">'+esc(t)+'</span><span class="bar"><i style="width:'+w+'%"></i></span><span class="n">'+cnt[i]+'（'+w+'%）</span></div>'});
+    });
+  }else if(MODE==='txt'){
+    h+='<h2>自由記述</h2>';var any=false;
+    D.F.forEach(function(f,k){
+      if(f[2]!=='text')return;var col=NPRE+k,items=rows.filter(function(r){return String(r[col]).trim()});
+      h+='<div class="sechd">'+esc(f[1])+'（'+esc(D.PARTS[f[4]])+'／ '+items.length+'件）</div>';
+      items.forEach(function(r){any=true;h+='<div class="txt"><b>'+esc(r[C.DATE])+(okRow(r)?'　紹介OK':'')+'</b>'+esc(r[col])+'</div>'});
+      if(!items.length)h+='<p class="sm">なし</p>';
+    });
+  }else{
+    h+='<h2>ひとりずつ（端末ごと）</h2>';
+    ps.forEach(function(p,i){
+      var ok=p.rows.some(okRow);
+      h+='<div class="person"><h4><span>端末 '+esc(String(p.pid).slice(0,6))+'　<span class="sm">'+esc(p.rows[0][C.DATE])+'</span></span><span class="badge'+(ok?' ok':'')+'">'+(ok?'紹介OK':'紹介しない')+'</span></h4><div class="kv">';
+      D.F.forEach(function(f,k){
+        var v='';p.rows.forEach(function(r){if(String(r[NPRE+k]).trim())v=r[NPRE+k]});
+        if(f[0]==='consent')return;
+        h+='<span class="k">'+esc(f[1])+'</span><span class="v'+(v?'':' no')+'">'+(v?esc(v):'—')+'</span>';
+      });
+      h+='</div></div>';
+    });
+    if(!ps.length)h+='<p class="sm">まだ回答がありません。</p>';
+  }
+  $('out').innerHTML=h;
+}
+function csvq(s){s=String(s==null?'':s);if(/^[=+\-@]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'}
+$('csv').onclick=function(){
+  var rows=view(),L=[HEAD.map(csvq).join(',')];rows.forEach(function(r){L.push(r.map(csvq).join(','))});
+  var b=new Blob(['﻿'+L.join('\r\n')],{type:'text/csv'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='ugoki_answers.csv';document.body.appendChild(a);a.click();setTimeout(function(){document.body.removeChild(a)},500);
+};
+function load(){
+  var cfg=window.NBR_PUBLIC||{};if(!cfg.GAS_URL){$('err').textContent='config.js の GAS_URL が、まだ入っていません。';return Promise.resolve(false)}
+  return fetch(cfg.GAS_URL,{method:'POST',body:JSON.stringify({action:'list',key:KEY})}).then(function(r){return r.json()}).then(function(j){
+    if(!j.ok){$('err').textContent=j.error||'読み込めませんでした';return false}
+    HEAD=j.head;ROWS=j.rows;recalc();$('login').style.display='none';$('main').style.display='block';render();return true;
+  }).catch(function(){$('err').textContent='読み込めませんでした。通信を確認してください。';return false});
+}
+$('lf').onsubmit=function(e){e.preventDefault();KEY=$('key').value;if(!KEY)return;$('err').textContent='';$('lb').disabled=true;
+  load().then(function(ok){$('lb').disabled=false;
+    if(ok){try{if($('rem').checked)localStorage.setItem('ug_key',KEY);else sessionStorage.setItem('ug_key',KEY)}catch(x){}}
+    else{try{sessionStorage.removeItem('ug_key');localStorage.removeItem('ug_key')}catch(x){}}})};
+$('reload').onclick=function(){load()};
+$('lo').onclick=function(){try{sessionStorage.removeItem('ug_key');localStorage.removeItem('ug_key')}catch(x){}location.reload()};
+document.querySelectorAll('.tab').forEach(function(b){b.onclick=function(){document.querySelectorAll('.tab').forEach(function(x){x.classList.remove('on')});b.classList.add('on');MODE=b.getAttribute('data-m');render()}});
+$('fc').onchange=render;$('fq').oninput=render;
+(function(){var k='';try{k=localStorage.getItem('ug_key')||sessionStorage.getItem('ug_key')||''}catch(e){}if(k){KEY=k;load().then(function(ok){if(!ok){try{sessionStorage.removeItem('ug_key');localStorage.removeItem('ug_key')}catch(e){}}})}})();
+</script></body></html>

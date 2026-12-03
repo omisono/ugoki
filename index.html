@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>からだの動きを確かめてみよう</title>
+<meta name="description" content="いくつかの動きを自分のからだで試して、感じたことを教えてください。お名前は不要です。">
+<meta property="og:title" content="からだの動きを確かめてみよう">
+<meta property="og:description" content="声を出すと、動きやすさは変わるかな？ いくつかの動きを試して、感じたことを教えてください。">
+<style>
+:root{--bg:#f7faf7;--card:#fff;--ink:#1f2937;--sub:#5b6472;--line:#dfe7df;--acc:#15803d;--acc2:#dcfce7;--warn:#fef9c3}
+@media(prefers-color-scheme:dark){:root{--bg:#10150f;--card:#171e16;--ink:#e8eee7;--sub:#a3afa1;--line:#2a3628;--acc:#4ade80;--acc2:#16301e;--warn:#3a3512}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.95 -apple-system,"Hiragino Sans","Noto Sans JP","Yu Gothic",sans-serif;-webkit-text-size-adjust:100%}
+.wrap{max-width:720px;margin:0 auto;padding:20px 16px 90px}
+h1{font-size:1.55rem;line-height:1.5;margin:.4em 0 .2em}
+h2{font-size:1.25rem;margin:2.2em 0 .6em;padding-left:.6em;border-left:5px solid var(--acc);line-height:1.5}
+h3{font-size:1.05rem;margin:1.6em 0 .4em}
+p{margin:.9em 0}
+.lead{color:var(--sub);font-size:.95rem;margin:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:14px 0}
+.try{background:var(--acc2);border-color:transparent}
+.try ol{margin:.4em 0;padding-left:1.4em}.try li{margin:.5em 0}
+.quote{border-left:4px solid var(--line);padding:.2em 0 .2em 1em;margin:.6em 0;color:var(--sub)}
+.note{background:var(--warn);border-radius:10px;padding:10px 14px;font-size:.92rem;line-height:1.8;margin:14px 0}
+.btn{display:inline-block;background:var(--acc);color:#fff;border:0;border-radius:999px;padding:14px 28px;font-size:1.05rem;font-weight:700;text-decoration:none;cursor:pointer;font-family:inherit}
+@media(prefers-color-scheme:dark){.btn{color:#06210f}}
+.btn.sub{background:transparent;color:var(--acc);border:2px solid var(--acc)}
+.cta{text-align:center;margin:28px 0}
+details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:12px 0}
+summary{cursor:pointer;font-weight:700;line-height:1.6}
+table{border-collapse:collapse;width:100%;font-size:.93rem;line-height:1.75;margin:.6em 0}
+th,td{border:1px solid var(--line);padding:8px 10px;vertical-align:top;text-align:left}
+th{background:var(--acc2)}td:first-child{white-space:nowrap;font-weight:700}
+.fix{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:10px 16px;text-align:center;z-index:5}
+.fix .btn{padding:11px 26px;font-size:1rem}
+footer{color:var(--sub);font-size:.85rem;margin-top:40px;line-height:1.8}
+a{color:var(--acc)}
+
+.steps{list-style:none;counter-reset:s;padding:0;margin:.6em 0}
+.steps>li{counter-increment:s;margin:0 0 18px;padding:0}
+.steps>li>p{margin:0 0 8px;padding-left:2.1em;position:relative}
+.steps>li>p::before{content:counter(s);position:absolute;left:0;top:.28em;width:1.5em;height:1.5em;line-height:1.5em;text-align:center;border-radius:50%;background:var(--acc);color:#fff;font-size:.85rem;font-weight:700}
+@media(prefers-color-scheme:dark){.steps>li>p::before{color:#06210f}}
+.fig{margin:6px 0 0;text-align:center}
+.fig img{width:100%;max-width:440px;height:auto;border-radius:12px;border:1px solid var(--line);display:block;margin:0 auto}
+sup a{text-decoration:none;font-size:.8em}
+.refs{font-size:.88rem;line-height:1.8;padding-left:1.6em;color:var(--sub)}
+.refs li{margin:.4em 0}
+.org{color:var(--sub);font-size:.95rem;margin:0}
+.sp{margin-top:1.4em}
+
+.q{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:10px 0}
+.q .t{font-weight:700;line-height:1.7;margin:0 0 8px;font-size:1rem}
+.grp h3{font-size:1.1rem;margin:1.8em 0 .3em;color:var(--acc)}
+.qf{text-align:center;margin:4px 0 6px}.qf img{width:100%;max-width:260px;height:auto;border-radius:10px;border:1px solid var(--line)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{position:relative;border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:8px 14px;font-size:.95rem;line-height:1.4;cursor:pointer}
+.chip input{position:absolute;opacity:0;pointer-events:none}
+.chip.on{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700}
+@media(prefers-color-scheme:dark){.chip.on{color:#06210f}}
+.chip:focus-within{outline:3px solid var(--acc);outline-offset:2px}
+.opt{display:flex;gap:10px;align-items:flex-start;padding:10px 8px;border-radius:10px;cursor:pointer;line-height:1.6;font-size:1rem}
+.opt:hover{background:var(--acc2)}
+.opt input{margin-top:.35em;width:20px;height:20px;flex:none;accent-color:var(--acc)}
+.opt.on{background:var(--acc2)}
+textarea{width:100%;min-height:110px;font:inherit;font-size:1rem;line-height:1.7;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);resize:vertical}
+.hint{color:var(--sub);font-size:.9rem;line-height:1.7;margin:.2em 0 .6em}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+#err{color:#b91c1c;font-weight:700;margin:10px 0;min-height:1.4em}
+.clr{font-size:.82rem;color:var(--sub);background:none;border:0;text-decoration:underline;cursor:pointer;padding:6px 2px 0}
+#done{display:none;text-align:center;padding:30px 0}
+
+.mv{margin:0 0 6px}
+.mvfig{text-align:center;margin:6px 0 4px}
+.mvfig img{height:200px;width:auto;max-width:100%;display:inline-block}
+.pair{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.pair figure{margin:0;flex:1 1 280px;max-width:430px;text-align:center}
+.pair img{width:100%;height:auto;border:1px solid var(--line);border-radius:10px;background:#fff}
+.fg{margin:8px 0;text-align:center}.fg img{width:100%;max-width:420px;height:auto;border:1px solid var(--line);border-radius:10px;background:#fff}
+.fg figcaption{font-weight:700;margin-top:4px}
+figure{margin:0}
+.step{font-size:.85rem;color:var(--sub);margin:0}
+.bar2{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:center;margin:18px 0}
+.big{display:block;text-align:center;margin:10px 0}
+.big .btn{display:block;border-radius:16px;padding:16px 18px;text-align:left}
+.big .btn small{display:block;font-weight:400;font-size:.88rem;opacity:.9;margin-top:2px}
+.vid{margin:10px 0}.vbox{position:relative;width:100%;aspect-ratio:16/9;background:#000;border-radius:12px;overflow:hidden}
+.vbox iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.vlink{font-size:.85rem;margin:6px 0 0;text-align:center}
+ul.s{margin:.4em 0;padding-left:1.3em}ul.s li{margin:.3em 0}
+.skip{font-size:.9rem;color:var(--sub)}
+.note b{font-weight:700}
+</style></head><body><div class="wrap">
+<p class="lead">御薗治療院｜一般勉強会</p>
+<h1>からだの動きを確かめてみよう<br><span style="font-size:1.05rem;font-weight:700;color:var(--sub)">声を出すと、動きやすさは変わるかな？</span></h1>
+
+<h2>はじめに</h2>
+<p>今日は、いくつかの動きを、ご自分のからだで試していただきます。</p>
+<p>「あ・い・う・え・お」と声を出しながら動かしたとき、動きやすさに違いがあるか、感じたことを教えてください。</p>
+<p><b>正解も不正解もありません。</b>わからないときは、正直に「わからない」で大丈夫です。</p>
+
+<h2>安全のお願い</h2>
+<div class="card">
+<ul class="s">
+<li>まず、図のとおりに、普通に動かしてください。</li>
+<li>絶対に、無理にあげたり、早くあげたりしないでください。</li>
+<li>ゆっくりあげて、あがる感じを感じてください。</li>
+<li>あがらない人は、無理やりあげないでください。</li>
+<li>痛み、めまい、ふらつきがある時は、すぐにやめてください。</li>
+<li>これは、からだの動きを観察するためのもので、診断や治療の代わりではありません。</li>
+</ul></div>
+
+<h2>進め方</h2>
+<p>講師の説明に合わせて、順番に進めます。各パートが終わったら、その場で答えてください。</p>
+<div class="big"><a class="btn" href="part1.html">パート1　5つの動きと「あいうえお」<small>手をあげる・ひねる・倒す動きを、声を出しながら試します</small></a></div>
+<div class="big"><a class="btn" href="part2.html">パート2　指先をくっつけて動かす<small>母指から小指まで、くっつける指を変えて比べます</small></a></div>
+<div class="big"><a class="btn" href="part3.html">パート3　座って、歩く動きを小さく<small>肩甲骨・ひねり・お尻の動きと、最後の感想</small></a></div>
+
+<p class="lead" style="margin-top:22px">お名前や連絡先は聞きません。答えたくない質問は、飛ばして大丈夫です。</p>
+<footer>御薗治療院｜一般勉強会</footer>
+</div></body></html>
