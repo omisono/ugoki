@@ -7,6 +7,18 @@ function rnd(n){var a=new Uint8Array(n);(window.crypto||window.msCrypto).getRand
 // 端末ごとの番号（名前ではありません）。パート1〜3の回答を、あとでつなげるためだけに使います。
 var PID;try{PID=localStorage.getItem('ug_pid');if(!PID){PID=rnd(6);localStorage.setItem('ug_pid',PID)}}catch(e){PID=rnd(6)}
 var SUBID=rnd(8);
+// 何回目か（端末に覚えておき、全ページで共通。名前ではありません）
+var ROUND=null;try{var rv=localStorage.getItem('ug_round');if(rv!==null&&rv!=='')ROUND=Number(rv)}catch(e){}
+(function(){
+  var box=$('roundbox');if(!box)return;
+  var n=Number((window.NBR_PUBLIC||{}).ROUNDS)||5;if(n<1)n=1;if(n>10)n=10;
+  if(ROUND!==null&&!(ROUND>=0&&ROUND<n))ROUND=null;
+  var h='<div class="q" id="roundq"><p class="t">今回は、何回目の記録ですか。</p><div class="chips">';
+  for(var i=0;i<n;i++)h+='<label class="chip'+(ROUND===i?' on':'')+'"><input type="radio" name="round" value="'+i+'"'+(ROUND===i?' checked':'')+'><span>'+(i+1)+'回目</span></label>';
+  h+='</div><p class="hint" style="margin:8px 0 0">同じ内容を何度か試すときに、回ごとに分けて集めるための選択です。はじめての人は「1回目」です。</p></div>';
+  box.innerHTML=h;
+  box.addEventListener('change',function(e){var t=e.target;if(t.name==='round'){ROUND=Number(t.value);try{localStorage.setItem('ug_round',String(ROUND))}catch(x){}var er=document.getElementById('err');if(er&&/何回目/.test(er.textContent))er.textContent=''}});
+})();
 // 動画（設定されているときだけ表示）
 (function(){var v=(window.NBR_PUBLIC||{}).VIDEOS||{};document.querySelectorAll('[data-video]').forEach(function(el){var id=v[el.getAttribute('data-video')];if(!id||!/^[A-Za-z0-9_-]{6,20}$/.test(id)){el.parentNode.removeChild(el);return}
  el.innerHTML='<div class="vbox"><iframe src="https://www.youtube-nocookie.com/embed/'+id+'?rel=0" title="動画" loading="lazy" allow="accelerometer; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div><p class="vlink"><a href="https://youtu.be/'+id+'" target="_blank" rel="noopener">動画が表示されない時は、YouTubeで開く</a></p>'})})();
@@ -20,16 +32,18 @@ function collect(){
 }
 function any(p){var k;for(k in p.a)if(p.a[k]!==null)return true;for(k in p.t)if(p.t[k].trim())return true;return false}
 function goNext(){if(NEXT)location.href=NEXT}
+if(!$('go'))return;
 var HP=document.createElement('input');HP.type='text';HP.tabIndex=-1;HP.autocomplete='off';HP.setAttribute('aria-hidden','true');HP.className='hp';HP.name='website';document.querySelector('.wrap').appendChild(HP);
 var go=$('go');
 go.addEventListener('click',function(){
   if(BUSY)return;$('err').textContent='';
   var c=collect();
   if(!any(c)){if(FINAL){$('err').textContent='どれか一つでも、答えてから送信してください。';return}goNext();return}
+  if(ROUND===null&&$('roundbox')){$('err').textContent='先に、上の「何回目の記録ですか」を選んでください。';var rq=$('roundq');if(rq&&rq.scrollIntoView)rq.scrollIntoView({behavior:'smooth',block:'center'});return}
   var cfg=window.NBR_PUBLIC||{};
   if(!cfg.GAS_URL){$('err').textContent='送信先の設定（config.js の GAS_URL）が、まだ入っていません。';return}
   BUSY=true;go.disabled=true;var lab=go.textContent;go.textContent='送信中…';
-  fetch(cfg.GAS_URL,{method:'POST',body:JSON.stringify({action:'submit',part:PART,id:SUBID,pid:PID,hp:HP.value,elapsed:Date.now()-START,a:c.a,t:c.t,ver:1})})
+  fetch(cfg.GAS_URL,{method:'POST',body:JSON.stringify({action:'submit',part:PART,id:SUBID,pid:PID,round:ROUND,hp:HP.value,elapsed:Date.now()-START,a:c.a,t:c.t,ver:1})})
    .then(function(r){return r.json()})
    .then(function(j){
      if(!j.ok)throw new Error(j.error||'送信できませんでした');

@@ -108,6 +108,7 @@ textarea{width:100%;min-height:110px;font:inherit;font-size:1rem;line-height:1.7
 <div id="main" style="display:none">
 <div class="tabs"><button class="tab on" data-m="sum">集計して見る</button><button class="tab" data-m="txt">自由記述を読む</button><button class="tab" data-m="ppl">ひとりずつ見る</button></div>
 <div class="flt">
+<label>回目 <select id="fr"><option value="">すべて</option></select></label>
 <label><input type="checkbox" id="fc"> 「紹介してよい」の人だけ</label>
 <input type="search" id="fq" placeholder="言葉で探す（自由記述）" aria-label="言葉で探す">
 </div>
@@ -118,18 +119,21 @@ textarea{width:100%;min-height:110px;font:inherit;font-size:1rem;line-height:1.7
 </div></div>
 <script src="config.js"></script>
 <script>
-var D={"VOPTS": ["あ", "い", "う", "え", "お", "ほとんど同じで、区別がつかなかった", "わからなかった", "この動きは試していない"], "FOPTS": ["母指", "示指", "中指", "薬指", "小指", "差がなかった", "わからなかった", "試していない"], "AGE": ["〜20代", "30代", "40代", "50代", "60代", "70代", "80代以上", "答えない"], "CONS": ["匿名で、紹介してもよい", "紹介しない（集計にだけ使う）"], "F": [["m1", "「真上」で動きやすい音", "pick", "VOPTS", "p1"], ["m2", "「横」で動きやすい音", "pick", "VOPTS", "p1"], ["m3", "「下45度」で動きやすい音", "pick", "VOPTS", "p1"], ["m4", "「ひねる」で動きやすい音", "pick", "VOPTS", "p1"], ["m5", "「横に倒す」で動きやすい音", "pick", "VOPTS", "p1"], ["f1", "感想（5つの動き）", "text", null, "p1"], ["finger", "いちばん動きがよくなった指", "pick", "FOPTS", "p2"], ["f2", "感想（どの指・どのあたりでよくなったか）", "text", null, "p2"], ["f3", "体幹だけで歩く動き（自由記述）", "text", null, "p3"], ["f4", "全体の感想", "text", null, "p3"], ["age", "年代", "pick", "AGE", "p3"], ["consent", "紹介してよいか", "pick", "CONS", "p3"]], "PARTS": {"p1": "パート1", "p2": "パート2", "p3": "パート3と最後に"}};
+var D={"ROUND": ["1回目", "2回目", "3回目", "4回目", "5回目", "6回目", "7回目", "8回目", "9回目", "10回目"], "VOPTS": ["あ", "い", "う", "え", "お", "ほとんど同じで、区別がつかなかった", "わからなかった", "この動きは試していない"], "FOPTS": ["母指", "示指", "中指", "薬指", "小指", "差がなかった", "わからなかった", "試していない"], "AGE": ["〜20代", "30代", "40代", "50代", "60代", "70代", "80代以上", "答えない"], "CONS": ["匿名で、紹介してもよい", "紹介しない（集計にだけ使う）"], "F": [["m1", "「真上」で動きやすい音", "pick", "VOPTS", "p1"], ["m2", "「横」で動きやすい音", "pick", "VOPTS", "p1"], ["m3", "「下45度」で動きやすい音", "pick", "VOPTS", "p1"], ["m4", "「ひねる」で動きやすい音", "pick", "VOPTS", "p1"], ["m5", "「横に倒す」で動きやすい音", "pick", "VOPTS", "p1"], ["f1", "感想（5つの動き）", "text", null, "p1"], ["finger", "いちばん動きがよくなった指", "pick", "FOPTS", "p2"], ["f2", "感想（どの指・どのあたりでよくなったか）", "text", null, "p2"], ["f3", "体幹だけで歩く動き（自由記述）", "text", null, "p3"], ["f4", "全体の感想", "text", null, "p3"], ["age", "年代", "pick", "AGE", "p3"], ["consent", "紹介してよいか", "pick", "CONS", "p3"]], "PARTS": {"p1": "パート1", "p2": "パート2", "p3": "パート3と最後に"}};
 var ROWS=[],HEAD=[],KEY='',MODE='sum';
 function $(i){return document.getElementById(i)}
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 var NPRE=4,C={DATE:0,ID:1,PID:2,PART:3};
+var RCOL=NPRE+D.F.length+1;  // 回目の列
 var CONSCOL=NPRE+D.F.findIndex(function(f){return f[0]==='consent'});
 function fcol(k){return NPRE+D.F.findIndex(function(f){return f[0]===k})}
 var CONSENT={};  // pid -> true
 function recalc(){CONSENT={};ROWS.forEach(function(r){if(r[C.PID]&&r[CONSCOL]===D.CONS[0])CONSENT[r[C.PID]]=true})}
 function okRow(r){return r[C.PID]?!!CONSENT[r[C.PID]]:r[CONSCOL]===D.CONS[0]}
+function rlab(r){return String(r[RCOL]||'')||'（回目の記録なし）'}
 function view(){
   var rows=ROWS;
+  var fr=$('fr').value;if(fr)rows=rows.filter(function(r){return rlab(r)===fr});
   if($('fc').checked)rows=rows.filter(okRow);
   var q=$('fq').value.trim();
   if(q)rows=rows.filter(function(r){return D.F.some(function(f,k){return f[2]==='text'&&String(r[NPRE+k]).indexOf(q)>=0})});
@@ -155,20 +159,27 @@ function render(){
     D.F.forEach(function(f,k){
       if(f[2]!=='text')return;var col=NPRE+k,items=rows.filter(function(r){return String(r[col]).trim()});
       h+='<div class="sechd">'+esc(f[1])+'（'+esc(D.PARTS[f[4]])+'／ '+items.length+'件）</div>';
-      items.forEach(function(r){any=true;h+='<div class="txt"><b>'+esc(r[C.DATE])+(okRow(r)?'　紹介OK':'')+'</b>'+esc(r[col])+'</div>'});
+      items.forEach(function(r){any=true;h+='<div class="txt"><b>'+esc(r[C.DATE])+'　'+esc(rlab(r))+(okRow(r)?'　紹介OK':'')+'</b>'+esc(r[col])+'</div>'});
       if(!items.length)h+='<p class="sm">なし</p>';
     });
   }else{
     h+='<h2>ひとりずつ（端末ごと）</h2>';
     ps.forEach(function(p,i){
       var ok=p.rows.some(okRow);
-      h+='<div class="person"><h4><span>端末 '+esc(String(p.pid).slice(0,6))+'　<span class="sm">'+esc(p.rows[0][C.DATE])+'</span></span><span class="badge'+(ok?' ok':'')+'">'+(ok?'紹介OK':'紹介しない')+'</span></h4><div class="kv">';
-      D.F.forEach(function(f,k){
-        var v='';p.rows.forEach(function(r){if(String(r[NPRE+k]).trim())v=r[NPRE+k]});
-        if(f[0]==='consent')return;
-        h+='<span class="k">'+esc(f[1])+'</span><span class="v'+(v?'':' no')+'">'+(v?esc(v):'—')+'</span>';
+      h+='<div class="person"><h4><span>端末 '+esc(String(p.pid).slice(0,6))+'　<span class="sm">'+esc(p.rows[0][C.DATE])+'</span></span><span class="badge'+(ok?' ok':'')+'">'+(ok?'紹介OK':'紹介しない')+'</span></h4>';
+      var rs=[],seen={};p.rows.forEach(function(r){var k=rlab(r);if(!seen[k]){seen[k]=1;rs.push(k)}});
+      rs.sort(function(a,b){return D.ROUND.indexOf(a)-D.ROUND.indexOf(b)});
+      rs.forEach(function(rk){
+        var rr=p.rows.filter(function(r){return rlab(r)===rk});
+        h+='<div class="sechd">'+esc(rk)+'</div><div class="kv">';
+        D.F.forEach(function(f,k){
+          var v='';rr.forEach(function(r){if(String(r[NPRE+k]).trim())v=r[NPRE+k]});
+          if(f[0]==='consent')return;
+          h+='<span class="k">'+esc(f[1])+'</span><span class="v'+(v?'':' no')+'">'+(v?esc(v):'—')+'</span>';
+        });
+        h+='</div>';
       });
-      h+='</div></div>';
+      h+='</div>';
     });
     if(!ps.length)h+='<p class="sm">まだ回答がありません。</p>';
   }
@@ -183,7 +194,7 @@ function load(){
   var cfg=window.NBR_PUBLIC||{};if(!cfg.GAS_URL){$('err').textContent='config.js の GAS_URL が、まだ入っていません。';return Promise.resolve(false)}
   return fetch(cfg.GAS_URL,{method:'POST',body:JSON.stringify({action:'list',key:KEY})}).then(function(r){return r.json()}).then(function(j){
     if(!j.ok){$('err').textContent=j.error||'読み込めませんでした';return false}
-    HEAD=j.head;ROWS=j.rows;recalc();$('login').style.display='none';$('main').style.display='block';render();return true;
+    HEAD=j.head;ROWS=j.rows;recalc();fillRounds();$('login').style.display='none';$('main').style.display='block';render();return true;
   }).catch(function(){$('err').textContent='読み込めませんでした。通信を確認してください。';return false});
 }
 $('lf').onsubmit=function(e){e.preventDefault();KEY=$('key').value;if(!KEY)return;$('err').textContent='';$('lb').disabled=true;
@@ -193,6 +204,8 @@ $('lf').onsubmit=function(e){e.preventDefault();KEY=$('key').value;if(!KEY)retur
 $('reload').onclick=function(){load()};
 $('lo').onclick=function(){try{sessionStorage.removeItem('ug_key');localStorage.removeItem('ug_key')}catch(x){}location.reload()};
 document.querySelectorAll('.tab').forEach(function(b){b.onclick=function(){document.querySelectorAll('.tab').forEach(function(x){x.classList.remove('on')});b.classList.add('on');MODE=b.getAttribute('data-m');render()}});
-$('fc').onchange=render;$('fq').oninput=render;
+$('fc').onchange=render;$('fr').onchange=render;$('fq').oninput=render;
+function fillRounds(){var sel=$('fr'),cur=sel.value,seen={},o=['すべて'];sel.innerHTML='<option value="">すべて</option>';
+  D.ROUND.concat(['（回目の記録なし）']).forEach(function(t){ROWS.some(function(r){return rlab(r)===t})&&(sel.innerHTML+='<option value="'+esc(t)+'">'+esc(t)+'</option>')});sel.value=cur}
 (function(){var k='';try{k=localStorage.getItem('ug_key')||sessionStorage.getItem('ug_key')||''}catch(e){}if(k){KEY=k;load().then(function(ok){if(!ok){try{sessionStorage.removeItem('ug_key');localStorage.removeItem('ug_key')}catch(e){}}})}})();
 </script></body></html>
